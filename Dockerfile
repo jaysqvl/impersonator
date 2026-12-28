@@ -9,14 +9,14 @@
 # Container
 # The actual running process where we have a package project running
 
-FROM python:3.11.4-bookworm
+FROM python:3.11.16-bookworm@sha256:b99029c95d3d37fb1e4e76d287f7984373dca77c665885986e31b2c95260c13c
 
 # Set the working directory
 WORKDIR /usr/src/app
 
-ADD src/. .
+COPY src/ .
 
-RUN pip install -r requirements.txt
+RUN pip install --no-cache-dir --require-hashes -r requirements.txt
 
 EXPOSE 8501
 
