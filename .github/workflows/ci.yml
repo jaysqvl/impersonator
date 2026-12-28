@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-python@a309ff8b326b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: '3.11'
+      - name: Install and test locked dependencies
+        run: |
+          python -m pip install --require-hashes -r src/requirements.txt
+          python -m pip check
+          PYTHONPATH=src python -m unittest discover -s tests -v
+      - name: Build and health-check the runtime image
+        run: |
+          docker build --pull -t impersonator-ci .
+          container=$(docker run --rm --detach --publish 127.0.0.1:8501:8501 impersonator-ci)
+          trap 'docker stop "$container" >/dev/null' EXIT
+          for attempt in $(seq 1 45); do
+            if curl --fail --silent http://127.0.0.1:8501/_stcore/health; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs "$container"
+          exit 1

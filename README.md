@@ -4,8 +4,8 @@ A powerful document-based chatbot powered by LangChain and OpenAI that lets you 
 
 ![Python](https://img.shields.io/badge/python-3.11-blue.svg)
 ![License](https://img.shields.io/badge/license-GPL--3.0-green.svg)
-![LangChain](https://img.shields.io/badge/LangChain-0.0.312-orange.svg)
-![Streamlit](https://img.shields.io/badge/Streamlit-1.25.0-red.svg)
+![LangChain](https://img.shields.io/badge/LangChain-1.1-orange.svg)
+![Streamlit](https://img.shields.io/badge/Streamlit-1.69-red.svg)
 
 ## ✨ Features
 
@@ -39,7 +39,7 @@ docker build -t impersonator .
 
 5. Run with docker binding the docker containers ports to the host machines port!
 ~~~ 
-docker run -p 8501:8501 impersonator
+docker run --env-file src/.env -p 8501:8501 impersonator
 ~~~
 
 6. Visit `http://localhost:8501` in your browser
@@ -53,7 +53,7 @@ cd src/
 
 2. Install all dependencies
 ~~~
-pip install -r requirements.txt
+pip install --require-hashes -r requirements.txt
 ~~~
 
 3. Run the app!
@@ -63,6 +63,12 @@ streamlit run script.py
 
 7. Go to the local host link provided in the CLI!
 
+Dependencies are pinned in `src/requirements.in` and resolved to the hash-checked `src/requirements.txt`. From the repository root, regenerate the lock with:
+
+```sh
+uv pip compile --universal --python-version 3.11 --generate-hashes src/requirements.in -o src/requirements.txt
+```
+
 ## To-Do
 - Validate the uploaded files
 - Pre-train using the text
@@ -70,10 +76,10 @@ streamlit run script.py
 
 ## 🛠️ Technical Stack
 
-- **Frontend**: Streamlit with streamlit-chat for UI components
+- **Frontend**: Streamlit native chat components
 - **Backend**: Python with LangChain for LLM operations
 - **Document Processing**: PyPDF for PDF parsing
-- **Vector Embeddings**: OpenAI's embedding model (with HuggingFace support)
+- **Vector Embeddings**: OpenAI embeddings
 - **Vector Storage**: Supabase (with Pinecone integration ready)
 - **Containerization**: Docker for consistent deployment
 - **Environment Management**: python-dotenv for configuration
