@@ -23,9 +23,13 @@ jobs:
           PYTHONPATH=src python -m unittest discover -s tests -v
       - name: Build and health-check the runtime image
         run: |
+          printf '%s\n' 'IMPERSONATOR_BUILD_TEST=fixture-only' > src/.env
+          trap 'rm -f src/.env' EXIT
           docker build --pull -t impersonator-ci .
-          container=$(docker run --rm --detach --publish 127.0.0.1:8501:8501 impersonator-ci)
-          trap 'docker stop "$container" >/dev/null' EXIT
+          container=$(docker run --rm --detach --publish 127.0.0.1:8501:8501 --env-file src/.env impersonator-ci)
+          trap 'docker stop "$container" >/dev/null; rm -f src/.env' EXIT
+          docker exec "$container" sh -ec 'test ! -e /usr/src/app/.env; test "$IMPERSONATOR_BUILD_TEST" = fixture-only'
+          docker exec "$container" python -m pip check
           for attempt in $(seq 1 45); do
             if curl --fail --silent http://127.0.0.1:8501/_stcore/health; then
               exit 0
